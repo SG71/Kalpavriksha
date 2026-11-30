@@ -119,7 +119,7 @@ File *find(File *parent, char *name) {
     return NULL;
 }
 
-void remove(File *file) {
+void removeFile(File *file) {
     File *parent = file->parent;
     if (file->next == file) {
         parent->children = NULL;
@@ -147,7 +147,7 @@ void mkdir(char *name) {
     printf("Directory '%s' created successfully.\n", name);
 }
 
-void create(char *name) {
+void createFileCommand(char *name) {
     if (!name || strlen(name) == 0 || strlen(name) >= MAX_NAME || strchr(name, '/') || strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
         printf("Invalid file name.\n");
         return;
@@ -220,7 +220,7 @@ void read(char *name) {
         printf("(empty file)\n");
         return;
     }
-    size_t remaining = file->size
+    size_t remaining = file->size;
     for (int i = 0; i < file->blockCount; i++) {
         for (int j = 0; j < BLOCK_SIZE && remaining > 0; j++) {
             putchar(disk[file->blocks[i]][j]);
@@ -244,7 +244,7 @@ void delete(char *name) {
         release(file->blocks[i]);
     }
     free(file->blocks);
-    remove(file);
+    removeFile(file);
     free(file);
     printf("File deleted successfully.\n");
 }
@@ -263,7 +263,7 @@ void rmdir(char *name) {
         printf("Directory is not empty.\n");
         return;
     }
-    remove(dir);
+    removeFile(dir);
     free(dir);
     printf("Directory removed successfully.\n");
 }
@@ -342,7 +342,7 @@ void freeDirectory(File *dir) {
         return;
     while (dir->children != NULL) {
         File *child = dir->children;
-        remove(child);
+        removeFile(child);
         if (child->isDirectory) {
             freeDirectory(child);
         } else {
@@ -355,7 +355,7 @@ void freeDirectory(File *dir) {
     }
 }
 
-void exit() {
+void exitFileSystem() {
     if (root) {
         freeDirectory(root);
         free(root);
@@ -373,6 +373,8 @@ void exit() {
     printf("Memory released. Exiting program...\n");
 }
 
+void createFileCommand(char *name);
+
 int main() {
     char input[MAX_INPUT];
     printf("Initializing Virtual File System...\n");
@@ -380,7 +382,7 @@ int main() {
     root = create("/", 1);
     if (!root) {
         printf("Root allocation failed.\n");
-        exit();
+        exitFileSystem();
         return 1;
     }
     currentDir = root;
@@ -390,7 +392,7 @@ int main() {
         pwd();
         printf("> ");
         if (!fgets(input, sizeof(input), stdin)) {
-            exit();
+            exitFileSystem();
             break;
         }
         char *command = strtok(input, " \t\n");
@@ -405,7 +407,7 @@ int main() {
         }
         else if (strcmp(command, "create") == 0) {
             if (argument)
-                create(argument);
+                createFileCommand(argument);
             else
                 printf("Usage: create filename\n");
         }
@@ -464,7 +466,7 @@ int main() {
             df();
         }
         else if (strcmp(command, "exit") == 0) {
-            exit();
+            exitFileSystem();
             break;
         }
         else {
