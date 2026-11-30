@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "Players_data.h"
+#include "PlayersData.h"
 
 #define NAME_LENGTH 51
 
@@ -211,7 +211,7 @@ void addPlayer() {
     printf("Total Runs: ");
     scanf("%d", &player->totalRuns);
     printf("Batting Average: ");
-    scanf("%lf", &player->battingAverage)
+    scanf("%lf", &player->battingAverage);
     printf("Strike Rate: ");
     scanf("%lf", &player->strikeRate);
     printf("Wickets: ");
@@ -243,7 +243,7 @@ void displayTeam() {
     printf("Average Batting Strike Rate: %.2f\n", team->averageBattingStrikeRate);
 }
 
-int compareTeam(void *left, void *right) {
+int compareTeam(const void *left, const void *right) {
     const SortEntry *a = (const SortEntry *)left;
     const SortEntry *b = (const SortEntry *)right;
     if (a->averageBattingStrikeRate < b->averageBattingStrikeRate)
